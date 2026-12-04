@@ -1,0 +1,33 @@
+server {
+  listen 8080;
+  root /usr/share/nginx/html;
+  index index.html;
+  server_tokens off;
+  client_max_body_size 12m;
+
+  # ${...} values are filled from the container environment at start (nginx image templates); see Dockerfile for defaults.
+  add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ${KEYCLOAK_PUBLIC_URL}; frame-src ${KEYCLOAK_PUBLIC_URL} ${SUPERSET_PUBLIC_URL}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header Referrer-Policy "no-referrer" always;
+  add_header X-Frame-Options "DENY" always;
+  add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+
+  # Runtime configuration for the browser app (same image in every environment).
+  location = /config.json {
+    default_type application/json;
+    add_header Cache-Control "no-store";
+    return 200 '{"apiBase":"/api/v1","keycloak":{"url":"${KEYCLOAK_PUBLIC_URL}","realm":"${KEYCLOAK_REALM}","clientId":"${KEYCLOAK_CLIENT_ID}"},"reports":{"enabled":${REPORTS_ENABLED},"supersetDomain":"${SUPERSET_PUBLIC_URL}","dashboards":${REPORT_DASHBOARDS}}}';
+  }
+
+  # The browser calls the API on its own origin; the service is never exposed directly.
+  location /api/ {
+    proxy_pass ${API_UPSTREAM};
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 60s;
+  }
+
+  location /assets/ { expires 7d; }
+  location / { try_files $uri $uri/ /index.html; add_header Cache-Control "no-cache"; }
+}

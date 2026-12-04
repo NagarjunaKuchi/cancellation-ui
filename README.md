@@ -16,7 +16,7 @@ npm test
 npm run build
 ```
 
-`public/config.json` is read at start-up (`apiBase`, Keycloak `url`/`realm`/`clientId`, optional `reports`). Replace it per environment; no rebuild needed. `nginx.conf` carries a Content-Security-Policy that must be edited with the real Keycloak and Superset origins.
+In the container, `/config.json` and the Content-Security-Policy are generated at start from environment variables (`KEYCLOAK_PUBLIC_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID`, `SUPERSET_PUBLIC_URL`, `REPORTS_ENABLED`, `REPORT_DASHBOARDS`), and nginx proxies `/api/` to `API_UPSTREAM` (default `http://cancellation-service:8080`), so one image serves every environment. `public/config.json` is only used by `npm start`. The full stack is started from the deployment repo (`deploy/up.sh`).
 
 ## Status
 

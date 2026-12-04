@@ -7,6 +7,10 @@ COPY . .
 RUN npx ng build --configuration production
 
 FROM nginxinc/nginx-unprivileged:stable-alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /src/dist/app/browser /usr/share/nginx/html
+# Runtime settings (override with -e). Defaults are placeholders, not working endpoints.
+ENV KEYCLOAK_PUBLIC_URL=https://keycloak.example.org KEYCLOAK_REALM=nira KEYCLOAK_CLIENT_ID=cancellation-ui \
+    SUPERSET_PUBLIC_URL=https://superset.example.org REPORTS_ENABLED=false REPORT_DASHBOARDS=[] \
+    API_UPSTREAM=http://cancellation-service:8080
 EXPOSE 8080
