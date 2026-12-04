@@ -1,0 +1,5 @@
+{
+  "apiBase": "/api/v1",
+  "keycloak": { "url": "https://keycloak.example.org", "realm": "nira", "clientId": "cancellation-ui" },
+  "reports": { "enabled": false, "supersetDomain": "https://superset.example.org", "dashboards": [] }
+}
