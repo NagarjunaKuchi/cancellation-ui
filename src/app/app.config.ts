@@ -11,6 +11,12 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withComponentInputBinding()),
     provideHttpClient(withInterceptors([authInterceptor])),
-    provideAppInitializer(async () => { await inject(ConfigService).load(); await inject(AuthService).init(); }),
+    provideAppInitializer(async () => {
+      // inject() only works before the first await (injection context), so resolve both services first
+      const config = inject(ConfigService);
+      const auth = inject(AuthService);
+      await config.load();
+      await auth.init();
+    }),
   ],
 };
