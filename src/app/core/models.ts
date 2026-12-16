@@ -33,6 +33,7 @@ export interface CaseDetail {
   header: CaseHeader; statusLabel: string; stages: StageView[]; events: EventView[]; documents: DocView[]; actions: Availability[];
 }
 export interface RefItem { code: string; label: string; active: boolean; sortOrder: number; meta: Record<string, unknown>; }
+export interface IdValidation { status: 'VALID' | 'NOT_FOUND' | 'DECEASED'; idType: string | null; message: string; }
 export interface WorkflowStatus { code: string; label: string; }
 export interface WorkflowDef { name: string; statuses: WorkflowStatus[]; actions: { code: string; label: string }[]; }
 export interface ProblemDetail { code?: string; detail?: string; details?: string[]; }

@@ -23,6 +23,9 @@ export class ApiService {
   createCase(body: Record<string, unknown>, idempotencyKey: string) {
     return this.http.post<{ applicationId: string }>(this.u('/cases'), body, { headers: { 'Idempotency-Key': idempotencyKey } });
   }
+  validateId(idValue: string, dateOfBirth: string | null): Observable<M.IdValidation> {
+    return this.http.post<M.IdValidation>(this.u('/ids/validate'), { idValue, dateOfBirth });
+  }
   workflow(): Observable<M.WorkflowDef> { return this.http.get<M.WorkflowDef>(this.u('/workflow')); }
   refData(type: string): Observable<M.RefItem[]> { return this.http.get<M.RefItem[]>(this.u(`/ref-data/${encodeURIComponent(type)}`)); }
   upload(file: File, docType: string): Observable<{ id: string; fileName: string }> {
