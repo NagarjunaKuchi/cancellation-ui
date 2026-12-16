@@ -6,6 +6,10 @@ export const routes: Routes = [
     children: [{ path: '', loadComponent: () => import('./features/new-case').then((m) => m.NewCase), title: 'Submit Stop-listing' }],
   },
   {
+    path: 'reversal', loadComponent: () => import('./layout/plain-layout').then((m) => m.PlainLayout),
+    children: [{ path: '', loadComponent: () => import('./features/reversal').then((m) => m.ReversalPage), title: 'Submit Reversal' }],
+  },
+  {
     path: '', loadComponent: () => import('./layout/home-layout').then((m) => m.HomeLayout),
     children: [
       { path: '', pathMatch: 'full', loadComponent: () => import('./layout/landing').then((m) => m.Landing), title: 'Home' },

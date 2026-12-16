@@ -82,3 +82,4 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 .dlg.wide { width:min(640px,94vw); max-height:90vh; overflow:auto; } .dlg-h { display:flex; justify-content:space-between; align-items:center; } .dlg-h h2 { margin:0; font-size:16px; } .x { background:none; border:0; color:var(--muted); font-size:22px; padding:0 6px; }
 .cards { display:flex; flex-direction:column; gap:8px; margin:12px 0; } .card { display:flex; gap:12px; align-items:flex-start; border:1px solid var(--line); border-radius:6px; padding:10px 12px; cursor:pointer; font-weight:400; margin:0; } .card.on { border-color:var(--brand); background:var(--brand-soft); } .card strong { display:block; color:var(--brand); font-size:13px; } .card small { color:var(--muted); font-size:12px; }
 @media (max-width:1000px) { .three { grid-template-columns:1fr; } }
+.hdr-actions { display:flex; gap:10px; }

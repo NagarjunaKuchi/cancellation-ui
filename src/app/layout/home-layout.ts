@@ -12,9 +12,12 @@ import { Icon } from './icon';
     <a class="skip" href="#main">Skip to content</a>
     <header class="hdr">
       <div class="brandbar"><img src="img/nira-logo.png" alt="NIRA" class="logo" /><span class="ptitle">NIRA Cancellation Services Portal</span></div>
-      @if (s.can('STOPLIST_SUBMITTER', 'LEGAL_OFFICER')) {
-        <a class="btn primary" routerLink="/cases/new"><app-icon name="plus" /> Submit Stop-listing</a>
-      }
+      <div class="hdr-actions">
+        @if (s.can('LEGAL_OFFICER')) { <a class="btn outline" routerLink="/reversal"><app-icon name="undo" /> Submit Reversal</a> }
+        @if (s.can('STOPLIST_SUBMITTER', 'LEGAL_OFFICER')) {
+          <a class="btn primary" routerLink="/cases/new"><app-icon name="plus" /> Submit Stop-listing</a>
+        }
+      </div>
     </header>
     <div class="body">
       <aside class="side" aria-label="Main">
