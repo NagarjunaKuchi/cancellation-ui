@@ -26,6 +26,7 @@ export class ApiService {
   validateId(idValue: string, dateOfBirth: string | null): Observable<M.IdValidation> {
     return this.http.post<M.IdValidation>(this.u('/ids/validate'), { idValue, dateOfBirth });
   }
+  idDetails(applicationId: string): Observable<M.IdDetails> { return this.http.get<M.IdDetails>(this.u(`/ids/by-case/${encodeURIComponent(applicationId)}`)); }
   workflow(): Observable<M.WorkflowDef> { return this.http.get<M.WorkflowDef>(this.u('/workflow')); }
   refData(type: string): Observable<M.RefItem[]> { return this.http.get<M.RefItem[]>(this.u(`/ref-data/${encodeURIComponent(type)}`)); }
   upload(file: File, docType: string): Observable<{ id: string; fileName: string }> {

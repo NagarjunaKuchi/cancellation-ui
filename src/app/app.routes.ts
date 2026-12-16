@@ -10,6 +10,7 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', loadComponent: () => import('./layout/landing').then((m) => m.Landing), title: 'Home' },
       { path: 'queues/:code', loadComponent: () => import('./features/queue').then((m) => m.QueuePage), title: 'Applications' },
+      { path: 'cases/:appId/id-details', loadComponent: () => import('./features/id-details').then((m) => m.IdDetailsPage), title: 'ID Details' },
       { path: 'cases/:appId', loadComponent: () => import('./features/case-detail').then((m) => m.CaseDetailPage), title: 'Application Details' },
       { path: 'search', loadComponent: () => import('./features/search').then((m) => m.SearchPage), title: 'Search' },
       { path: 'reports', loadComponent: () => import('./features/reports').then((m) => m.ReportsPage), title: 'Reports' },

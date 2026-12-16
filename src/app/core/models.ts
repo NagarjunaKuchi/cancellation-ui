@@ -34,6 +34,11 @@ export interface CaseDetail {
 }
 export interface RefItem { code: string; label: string; active: boolean; sortOrder: number; meta: Record<string, unknown>; }
 export interface IdValidation { status: 'VALID' | 'NOT_FOUND' | 'DECEASED'; idType: string | null; message: string; }
+export interface IdDetails {
+  idType: string; idValue: string; surname: string; givenName: string; otherName: string; registrationType: string; gender: string;
+  maritalStatus: string; nationality: string; dateOfBirth: string; country: string; district: string; county: string; subCounty: string;
+  parish: string; village: string; address: string; documents: string[];
+}
 export interface WorkflowStatus { code: string; label: string; }
 export interface WorkflowDef { name: string; statuses: WorkflowStatus[]; actions: { code: string; label: string }[]; }
 export interface ProblemDetail { code?: string; detail?: string; details?: string[]; }

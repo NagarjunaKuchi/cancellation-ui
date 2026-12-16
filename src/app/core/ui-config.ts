@@ -15,3 +15,15 @@ export const QUEUE_UI: Record<string, QueueUi> = {
 };
 /** Display order in the left navigation. REVERSAL_ELIGIBLE is not a menu item: the Request Reversal screen uses it. */
 export const QUEUE_ORDER = ['REVIEW', 'INTERVIEW', 'NOTICE', 'DISTRICT_REFERRED', 'DISTRICT', 'ESCALATED', 'REVERSAL_TRACK', 'REVERSAL_DECISION', 'ALL', 'SUBMITTED'];
+
+/** Help text and order for the Select Action list (mockup page 9). Actions not listed here still appear, after these, with no help text. */
+export const ACTION_HINT: Record<string, string> = {
+  ISSUE_NOTICE: 'Issue a notice of intention to cancel citizen registration.',
+  CANCEL_DEFECT: 'Deactivate NIN/AIN due to a mismatch in gender indicator value present in NIN/AIN.',
+  CANCEL_ALIEN: 'Deactivate AIN. Applicable only for aliens.',
+  FLAG_INTERVIEW: 'Schedule an interview. Validity period applies.',
+  FORWARD_DISTRICT: 'Send to a District office to collect district outcome.',
+  ESCALATE: 'Further verification required in this case.',
+  REJECT: 'No evidence to support cancellation. Reject the application and keep the NIN/AIN active.',
+};
+export const ACTION_ORDER = Object.keys(ACTION_HINT);
