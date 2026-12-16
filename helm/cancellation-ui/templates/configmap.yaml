@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "ui.fullname" . }}
+  labels: {{- include "ui.labels" . | nindent 4 }}
+data:
+  KEYCLOAK_PUBLIC_URL: {{ .Values.config.keycloakPublicUrl | quote }}
+  KEYCLOAK_REALM: {{ .Values.config.keycloakRealm | quote }}
+  KEYCLOAK_CLIENT_ID: {{ .Values.config.keycloakClientId | quote }}
+  SUPERSET_PUBLIC_URL: {{ .Values.config.supersetPublicUrl | quote }}
+  REPORTS_ENABLED: {{ .Values.config.reportsEnabled | quote }}
+  REPORT_DASHBOARDS: {{ .Values.config.reportDashboards | quote }}
+  API_UPSTREAM: {{ .Values.config.apiUpstream | quote }}

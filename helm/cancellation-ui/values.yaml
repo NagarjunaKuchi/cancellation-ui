@@ -1,0 +1,45 @@
+image:
+  repository: ghcr.io/nagarjunakuchi/cancellation-ui
+  tag: ""                      # defaults to the chart appVersion; set a real tag or digest for releases
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+replicaCount: 2
+
+# Runtime settings of the browser app. The same image runs in every environment.
+config:
+  keycloakPublicUrl: https://keycloak.example.org     # reachable from the user's browser
+  keycloakRealm: nira
+  keycloakClientId: cancellation-ui
+  supersetPublicUrl: https://superset.example.org
+  reportsEnabled: false                               # true only after dashboards exist
+  reportDashboards: "[]"                              # JSON array of dashboard ids
+  # In-cluster address of the cancellation-service (its Service name, e.g. http://cancellation-service). The browser never calls it directly.
+  apiUpstream: http://cancellation-service
+
+service: { type: ClusterIP, port: 80 }
+
+ingress:
+  enabled: true
+  className: ""
+  annotations: { nginx.ingress.kubernetes.io/proxy-body-size: 12m }    # document uploads go through this host
+  host: cancellation.example.org
+  tls: { enabled: true, secretName: cancellation-tls }
+
+resources:
+  requests: { cpu: 50m, memory: 64Mi }
+  limits: { memory: 128Mi }
+
+autoscaling: { enabled: false, minReplicas: 2, maxReplicas: 4, targetCPUUtilizationPercentage: 70 }
+podDisruptionBudget: { enabled: true, minAvailable: 1 }
+
+networkPolicy:
+  enabled: true
+  allowedNamespaces: []              # namespace of the ingress controller, e.g. [ingress-nginx]; empty = release namespace only
+
+serviceAccount: { create: true, name: "", annotations: {} }
+podAnnotations: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+topologySpreadConstraints: []

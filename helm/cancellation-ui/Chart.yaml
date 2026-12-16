@@ -1,0 +1,6 @@
+apiVersion: v2
+name: cancellation-ui
+description: NIRA NSIS Cancellation Services - web UI (Angular served by nginx; proxies /api to the service)
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
