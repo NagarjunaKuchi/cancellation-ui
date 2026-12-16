@@ -20,5 +20,11 @@ export class AuthService {
     return this.kc.token ?? '';
   }
 
+  /** Display name and email from the ID token (the service /me holds only the name and roles). */
+  profile(): { name: string; email: string } {
+    const t = (this.kc?.tokenParsed ?? {}) as Record<string, unknown>;
+    return { name: String(t['name'] ?? t['preferred_username'] ?? ''), email: String(t['email'] ?? '') };
+  }
+
   logout(): void { void this.kc.logout({ redirectUri: window.location.origin }); }
 }
