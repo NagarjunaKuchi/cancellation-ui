@@ -8,10 +8,11 @@ import { SessionService } from '../core/session.service';
 import { Icon } from '../layout/icon';
 import { ActionForm, ActionSubmit } from './action-form';
 import { Dialog } from './dialog';
+import { OutcomeDialog, OutcomeKind } from './outcome-dialog';
 
 /** Application Details (mockups pages 8-9): summary on the left, details in the centre, History/Documents on the right. */
 @Component({
-  imports: [DatePipe, KeyValuePipe, ActionForm, Dialog, Icon],
+  imports: [DatePipe, KeyValuePipe, ActionForm, Dialog, OutcomeDialog, Icon],
   template: `
     @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
     @if (message()) { <p class="ok" role="status">{{ message() }}</p> }
@@ -76,6 +77,12 @@ import { Dialog } from './dialog';
             <button type="button" class="btn primary" [disabled]="!pick()" (click)="choose()">Submit</button></div>
         </app-dialog>
       }
+      @if (outcome(); as k) {
+        <app-dialog [heading]="k === 'NOTICE' ? 'Notice of Intention to Cancel' : 'Flagged for Interview'" (closed)="outcome.set(null)">
+          <app-outcome-dialog [kind]="k" [caseId]="c.header.applicationId" [offered]="c.actions" [version]="c.header.version"
+            (done)="finished($event)" (failed)="partial($event)" (cancelled)="outcome.set(null)" />
+        </app-dialog>
+      }
       @if (selected(); as a) {
         <app-dialog [heading]="a.label" (closed)="selected.set(null)">
           <app-action-form [action]="a" (submitted)="run(c.header.version, a, $event)" (cancelled)="selected.set(null)" />
@@ -100,7 +107,15 @@ export class CaseDetailPage {
   protected readonly selected = signal<Availability | null>(null);
   /** Enabled actions only; the mockup's seven choices first, in its order, then any others the workflow offers. */
   protected readonly choices = computed(() => {
-    const on = (this.d()?.actions ?? []).filter((a) => a.enabled);
+    const all = this.d()?.actions ?? [];
+    const has = (c: string) => all.some((a) => a.code === c);
+    // The notice and interview pop-ups combine "record the outcome" with the final action, so those pieces are not listed on their own.
+    const hide = new Set<string>();
+    const extra: Availability[] = [];
+    const synth = (code: string, label: string): Availability => ({ code, label, enabled: true, reason: null, fields: [], commentRequired: true, requiredDocuments: [] });
+    if (has('RECORD_NOTICE_SERVICE')) { ['RECORD_NOTICE_SERVICE', 'CANCEL_RECORD', 'CLEAR_NOTICE', 'KEEP_PENDING_NOTICE'].forEach((c) => hide.add(c)); extra.push(synth('@NOTICE', 'Notice of Intention to Cancel outcome')); }
+    if (has('RECORD_INTERVIEW')) { ['RECORD_INTERVIEW', 'CLEAR_FLAG', 'KEEP_PENDING_INTERVIEW', 'ISSUE_NOTICE'].forEach((c) => hide.add(c)); extra.push(synth('@INTERVIEW', 'Interview outcome')); }
+    const on = [...all.filter((a) => a.enabled && !hide.has(a.code)), ...extra];
     const rank = (c: string) => { const i = ACTION_ORDER.indexOf(c); return i < 0 ? 99 : i; };
     return [...on].sort((a, b) => rank(a.code) - rank(b.code));
   });
@@ -114,7 +129,11 @@ export class CaseDetailPage {
   protected reasonLabel(code: string): string { return this.reasons()[code] ?? code; }
   protected entityLabel(code: string): string { return this.entities()[code] ?? code; }
 
-  protected hint(code: string): string { return ACTION_HINT[code] ?? ''; }
+  protected hint(code: string): string {
+    if (code === '@NOTICE') return 'Record whether the notice was served, then cancel, clear or keep pending.';
+    if (code === '@INTERVIEW') return 'Record the interview outcome, then issue a notice, clear the flag or keep pending.';
+    return ACTION_HINT[code] ?? '';
+  }
 
   private load(): void {
     this.api.detail(this.appId()).subscribe({ next: (c) => { this.d.set(c); this.error.set(''); }, error: (e) => this.error.set(problemText(e)) });
@@ -123,7 +142,14 @@ export class CaseDetailPage {
     this.api.idDetails(this.appId()).subscribe({ next: (x) => this.p.set(x), error: () => this.pNote.set('Personal details are not available from the register.') });
   }
 
-  protected choose(): void { this.selected.set(this.choices().find((a) => a.code === this.pick()) ?? null); this.open.set(false); }
+  protected readonly outcome = signal<OutcomeKind | null>(null);
+  protected finished(msg: string): void { this.outcome.set(null); this.pick.set(''); this.message.set(msg); this.error.set(''); this.load(); }
+  protected partial(msg: string): void { this.outcome.set(null); this.pick.set(''); this.message.set(''); this.error.set(msg); this.load(); }
+
+  protected choose(): void {
+    if (this.pick() === '@NOTICE' || this.pick() === '@INTERVIEW') { this.outcome.set(this.pick() === '@NOTICE' ? 'NOTICE' : 'INTERVIEW'); this.open.set(false); return; }
+    this.selected.set(this.choices().find((a) => a.code === this.pick()) ?? null); this.open.set(false);
+  }
 
   protected run(version: number, a: Availability, s: ActionSubmit): void {
     this.api.act(this.appId(), { action: a.code, expectedVersion: version, comment: s.comment, data: s.data, documentIds: s.documentIds }).subscribe({

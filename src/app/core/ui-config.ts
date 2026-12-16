@@ -24,6 +24,9 @@ export const ACTION_HINT: Record<string, string> = {
   FLAG_INTERVIEW: 'Schedule an interview. Validity period applies.',
   FORWARD_DISTRICT: 'Send to a District office to collect district outcome.',
   ESCALATE: 'Further verification required in this case.',
+  ED_APPROVE: 'Approve the reversal; the NIN/AIN is reactivated.',
+  ED_APPROVE_REREG: 'Approve the reversal; the person must re-register.',
+  ED_REJECT: 'Reject the reversal; the cancellation stands.',
   REJECT: 'No evidence to support cancellation. Reject the application and keep the NIN/AIN active.',
 };
-export const ACTION_ORDER = Object.keys(ACTION_HINT);
+export const ACTION_ORDER = ['ISSUE_NOTICE', 'CANCEL_DEFECT', 'CANCEL_ALIEN', 'FLAG_INTERVIEW', 'FORWARD_DISTRICT', 'ESCALATE', 'REJECT', 'ED_APPROVE', 'ED_APPROVE_REREG', 'ED_REJECT'];

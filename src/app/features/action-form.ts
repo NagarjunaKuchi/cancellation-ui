@@ -14,7 +14,7 @@ export interface ActionSubmit { comment?: string; data: Record<string, unknown>;
       <h3>{{ action().label }}</h3>
       @for (f of inputs(); track f.name) {
         <div class="field">
-          <label [for]="'f-' + f.name">{{ f.label }}@if (f.required) { <span aria-hidden="true"> *</span> }</label>
+          <label [for]="'f-' + f.name">{{ f.label }}@if (f.required || f.name === 'comment') { <span aria-hidden="true"> *</span> }</label>
           @switch (f.type) {
             @case ('longtext') { <textarea [id]="'f-' + f.name" [formControlName]="f.name" rows="4" maxlength="4000"></textarea> }
             @case ('date') { <input [id]="'f-' + f.name" type="date" [formControlName]="f.name" /> }
@@ -94,6 +94,9 @@ export class ActionForm {
   protected submit(): void {
     const data: Record<string, unknown> = {};
     let comment: string | undefined;
+    // every confirmation dialog in the mockups marks Comments as required, whatever the workflow says
+    const c = this.form.controls['comment'];
+    if (c && !c.value.trim()) { this.error.set('Comments are required.'); return; }
     for (const f of this.action().fields) {
       const raw = this.form.controls[f.name].value.trim();
       if (f.name === 'comment') { comment = raw || undefined; continue; }
