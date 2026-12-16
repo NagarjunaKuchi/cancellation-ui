@@ -101,7 +101,7 @@ export class ReversalPage {
 
   protected run(a: Availability, s: ActionSubmit): void {
     this.api.act(this.target(), { action: a.code, expectedVersion: this.version, comment: s.comment, data: s.data, documentIds: s.documentIds }).subscribe({
-      next: () => { this.action.set(null); this.message.set(`Reversal submitted for ${this.target()}. It now awaits the Executive Director.`); this.search(true); },
+      next: () => { this.session.refreshQueues(); this.action.set(null); this.message.set(`Reversal submitted for ${this.target()}. It now awaits the Executive Director.`); this.search(true); },
       error: (e) => { this.action.set(null); this.error.set(problemText(e)); },
     });
   }

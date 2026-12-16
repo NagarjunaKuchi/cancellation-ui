@@ -22,7 +22,20 @@ export class SessionService {
     return list.filter((q) => !(hideTrack && q.code === 'REVERSAL_TRACK')).sort((a, b) => QUEUE_ORDER.indexOf(a.code) - QUEUE_ORDER.indexOf(b.code));
   });
 
-  constructor() { this.refresh(); }
+  /** How often the sidebar counts reload while the tab is visible. */
+  private static readonly POLL_MS = 45_000;
+
+  constructor() {
+    this.refresh();
+    // pick up other people's changes; nothing runs while the tab is hidden, and returning to the tab reloads at once
+    setInterval(() => { if (!document.hidden) this.refreshQueues(); }, SessionService.POLL_MS);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.refreshQueues(); });
+  }
+
+  /** Reloads only the queue counts. Call after anything that moves a case. A failed reload keeps the numbers already shown. */
+  refreshQueues(): void {
+    this.api.queues().subscribe({ next: (q) => this.queues.set(q), error: () => undefined });
+  }
 
   refresh(): void {
     this.api.me().subscribe({ next: (m) => this.me.set(m), error: () => this.me.set(null) });

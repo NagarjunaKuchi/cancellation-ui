@@ -143,8 +143,8 @@ export class CaseDetailPage {
   }
 
   protected readonly outcome = signal<OutcomeKind | null>(null);
-  protected finished(msg: string): void { this.outcome.set(null); this.pick.set(''); this.message.set(msg); this.error.set(''); this.load(); }
-  protected partial(msg: string): void { this.outcome.set(null); this.pick.set(''); this.message.set(''); this.error.set(msg); this.load(); }
+  protected finished(msg: string): void { this.session.refreshQueues(); this.outcome.set(null); this.pick.set(''); this.message.set(msg); this.error.set(''); this.load(); }
+  protected partial(msg: string): void { this.session.refreshQueues(); this.outcome.set(null); this.pick.set(''); this.message.set(''); this.error.set(msg); this.load(); }
 
   protected choose(): void {
     if (this.pick() === '@NOTICE' || this.pick() === '@INTERVIEW') { this.outcome.set(this.pick() === '@NOTICE' ? 'NOTICE' : 'INTERVIEW'); this.open.set(false); return; }
@@ -153,7 +153,7 @@ export class CaseDetailPage {
 
   protected run(version: number, a: Availability, s: ActionSubmit): void {
     this.api.act(this.appId(), { action: a.code, expectedVersion: version, comment: s.comment, data: s.data, documentIds: s.documentIds }).subscribe({
-      next: () => { this.selected.set(null); this.pick.set(''); this.message.set(`${a.label}: done.`); this.load(); },
+      next: () => { this.session.refreshQueues(); this.selected.set(null); this.pick.set(''); this.message.set(`${a.label}: done.`); this.load(); },
       error: (e) => { this.selected.set(null); this.error.set(problemText(e)); if (e?.error?.code === 'STALE_VERSION') this.load(); },
     });
   }

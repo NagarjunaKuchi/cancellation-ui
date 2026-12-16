@@ -176,7 +176,7 @@ export class NewCase {
     for (const k of Object.keys(body)) if (body[k] === '') body[k] = null;
     this.busy.set(true); this.error.set('');
     this.api.createCase(body, this.key).subscribe({
-      next: (r) => { this.done.set(r.applicationId); this.busy.set(false); },
+      next: (r) => { this.done.set(r.applicationId); this.busy.set(false); this.session.refreshQueues(); },
       error: (e) => { this.error.set(problemText(e)); this.busy.set(false); },
     });
   }

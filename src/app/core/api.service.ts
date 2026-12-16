@@ -12,9 +12,15 @@ export class ApiService {
 
   me(): Observable<M.Me> { return this.http.get<M.Me>(this.u('/me')); }
   queues(): Observable<M.QueueSummary[]> { return this.http.get<M.QueueSummary[]>(this.u('/queues')); }
-  queueCases(code: string, page: number, size = 20): Observable<M.Page<M.CaseListItem>> {
-    return this.http.get<M.Page<M.CaseListItem>>(this.u(`/queues/${encodeURIComponent(code)}/cases`), { params: { page, size } });
+  /** One page of a queue; search text, reason and status are applied by the server so they cover the whole queue, not just this page. */
+  queueCases(code: string, page: number, f: { q?: string; reason?: string; status?: string } = {}, size = 20): Observable<M.Page<M.CaseListItem>> {
+    const params: Record<string, string | number> = { page, size };
+    if (f.q?.trim()) params['q'] = f.q.trim();
+    if (f.reason) params['reason'] = f.reason;
+    if (f.status) params['status'] = f.status;
+    return this.http.get<M.Page<M.CaseListItem>>(this.u(`/queues/${encodeURIComponent(code)}/cases`), { params });
   }
+  queueStatuses(code: string): Observable<string[]> { return this.http.get<string[]>(this.u(`/queues/${encodeURIComponent(code)}/statuses`)); }
   search(q: string): Observable<M.CaseListItem[]> { return this.http.get<M.CaseListItem[]>(this.u('/cases'), { params: { q } }); }
   detail(appId: string): Observable<M.CaseDetail> { return this.http.get<M.CaseDetail>(this.u(`/cases/${encodeURIComponent(appId)}`)); }
   act(appId: string, body: { action: string; expectedVersion: number; comment?: string; data?: Record<string, unknown>; documentIds?: string[] }) {
