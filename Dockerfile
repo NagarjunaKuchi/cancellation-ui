@@ -7,7 +7,8 @@ COPY . .
 RUN npx ng build --configuration production
 
 FROM nginxinc/nginx-unprivileged:stable-alpine
-COPY nginx.conf.template /etc/nginx/templates/default.conf.template
+# --chmod: the file must be readable by the unprivileged nginx user whatever the permissions of the checkout (a 600 file on a Linux host broke startup)
+COPY --chmod=0644 nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /src/dist/app/browser /usr/share/nginx/html
 # Runtime settings (override with -e). Defaults are placeholders, not working endpoints.
 ENV KEYCLOAK_PUBLIC_URL=https://keycloak.example.org KEYCLOAK_REALM=nira KEYCLOAK_CLIENT_ID=cancellation-ui \
