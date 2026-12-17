@@ -4,7 +4,8 @@ WORKDIR /src
 COPY package*.json ./
 RUN npm ci
 COPY . .
-RUN npx ng build --configuration production
+RUN npx ng build --configuration production \
+ && chmod -R a+rX dist   # files copied from the checkout keep its permissions; the unprivileged nginx user must be able to read them
 
 FROM nginxinc/nginx-unprivileged:stable-alpine
 # --chmod: the file must be readable by the unprivileged nginx user whatever the permissions of the checkout (a 600 file on a Linux host broke startup)
