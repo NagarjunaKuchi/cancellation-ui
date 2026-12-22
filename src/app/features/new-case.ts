@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiService, problemText } from '../core/api.service';
-import { RefItem } from '../core/models';
+import { IdValidation, RefItem } from '../core/models';
 import { SessionService } from '../core/session.service';
 import { Icon } from '../layout/icon';
 
@@ -17,7 +17,7 @@ interface Doc { id: string; name: string; category: string; categoryLabel: strin
       <section class="panel"><h2>Data Subject Details</h2>
         <div class="row3">
           <div class="field"><label for="idValue">NIN/ AIN <span class="req">*</span></label>
-            <input id="idValue" formControlName="idValue" autocomplete="off" maxlength="50" placeholder="Enter NIN/ AIN" (input)="invalidate()" [attr.aria-invalid]="idState() === 'NOT_FOUND' || idState() === 'DECEASED'" aria-describedby="idmsg" /></div>
+            <input id="idValue" formControlName="idValue" autocomplete="off" maxlength="50" placeholder="Enter NIN/ AIN" (input)="invalidate()" [attr.aria-invalid]="idState() !== '' && idState() !== 'VALID'" aria-describedby="idmsg" /></div>
           <div class="field"><label for="dob">Date of Birth</label><input id="dob" type="date" formControlName="dateOfBirth" (input)="invalidate()" /></div>
           <div class="field vbtn"><button type="button" class="btn outline" (click)="validate()" [disabled]="!f.controls.idValue.value.trim() || checking()">Validate</button></div>
         </div>
@@ -26,6 +26,7 @@ interface Doc { id: string; name: string; category: string; categoryLabel: strin
             @case ('VALID') { <span class="ok">✓ {{ idMessage() }} ({{ idType() }})</span> }
             @case ('NOT_FOUND') { <span class="error">{{ idMessage() }}</span> }
             @case ('DECEASED') { <span class="error">{{ idMessage() }}</span> }
+            @case ('ALREADY_OPEN') { <span class="error">{{ idMessage() }}</span> }
             @default { <span class="muted">Validate the NIN/ AIN to continue.</span> }
           }
         </p>
@@ -105,7 +106,7 @@ export class NewCase {
   protected readonly docTypes = signal<RefItem[]>([]);
   protected readonly category = signal('');
   protected readonly uploaded = signal<Doc[]>([]);
-  protected readonly idState = signal<'' | 'VALID' | 'NOT_FOUND' | 'DECEASED'>('');
+  protected readonly idState = signal<'' | IdValidation['status']>('');
   protected readonly idType = signal('');
   protected readonly idMessage = signal('');
   protected readonly checking = signal(false);

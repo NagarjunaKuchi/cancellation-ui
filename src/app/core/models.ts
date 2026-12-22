@@ -33,7 +33,7 @@ export interface CaseDetail {
   header: CaseHeader; statusLabel: string; stages: StageView[]; events: EventView[]; documents: DocView[]; actions: Availability[];
 }
 export interface RefItem { code: string; label: string; active: boolean; sortOrder: number; meta: Record<string, unknown>; }
-export interface IdValidation { status: 'VALID' | 'NOT_FOUND' | 'DECEASED'; idType: string | null; message: string; }
+export interface IdValidation { status: 'VALID' | 'NOT_FOUND' | 'DECEASED' | 'ALREADY_OPEN'; idType: string | null; message: string; }
 export interface IdDetails {
   idType: string; idValue: string; surname: string; givenName: string; otherName: string; registrationType: string; gender: string;
   maritalStatus: string; nationality: string; dateOfBirth: string; country: string; district: string; county: string; subCounty: string;
