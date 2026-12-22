@@ -14,6 +14,7 @@ import { Icon } from '../layout/icon';
   imports: [DatePipe, ReactiveFormsModule, Icon],
   template: `
     <h1>{{ ui().title }}</h1>
+    @if (flash()) { <p class="ok" role="status">{{ flash() }}</p> }
     <div class="toolbar">
       <input type="search" class="grow" placeholder="Search by Request ID or NIN/ AIN" aria-label="Search this list by request ID or NIN/ AIN" [formControl]="text" />
       <button type="button" class="btn outline" (click)="showFilters.set(!showFilters())" [attr.aria-expanded]="showFilters()">Filters@if (activeFilters()) { ({{ activeFilters() }}) }</button>
@@ -72,8 +73,11 @@ export class QueuePage {
   protected readonly ui = computed(() => QUEUE_UI[this.code()] ?? { label: this.code(), title: this.code(), icon: 'list' as const });
   protected readonly activeFilters = signal(0);
   protected readonly filtered = signal(false);
+  /** A confirmation handed over by the case page (read once, then cleared). */
+  protected readonly flash = signal('');
 
   constructor() {
+    this.flash.set(this.session.flash()); this.session.flash.set('');
     // typing waits for a short pause; selecting a filter applies at once; every change goes back to page 1
     this.text.valueChanges.pipe(debounceTime(300)).subscribe(() => this.go(0));
     this.reasonF.valueChanges.subscribe(() => this.go(0));

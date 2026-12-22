@@ -135,16 +135,27 @@ export class CaseDetailPage {
     return ACTION_HINT[code] ?? '';
   }
 
-  private load(): void {
-    this.api.detail(this.appId()).subscribe({ next: (c) => { this.d.set(c); this.error.set(''); }, error: (e) => this.error.set(problemText(e)) });
+  /** afterAction: the reload that follows the user's own action. If the case has left their reach (moved to someone else), go back to the list. */
+  private load(afterAction = false): void {
+    this.api.detail(this.appId()).subscribe({
+      next: (c) => { this.d.set(c); this.error.set(''); },
+      error: (e) => {
+        if (afterAction && (e?.status === 403 || e?.status === 404)) {
+          this.session.flash.set(`${this.message() || this.error()} ${this.appId()} has moved out of your lists.`.trim());
+          this.back();
+          return;
+        }
+        this.error.set(problemText(e));
+      },
+    });
   }
   private loadProfile(): void {
     this.api.idDetails(this.appId()).subscribe({ next: (x) => this.p.set(x), error: () => this.pNote.set('Personal details are not available from the register.') });
   }
 
   protected readonly outcome = signal<OutcomeKind | null>(null);
-  protected finished(msg: string): void { this.session.refreshQueues(); this.outcome.set(null); this.pick.set(''); this.message.set(msg); this.error.set(''); this.load(); }
-  protected partial(msg: string): void { this.session.refreshQueues(); this.outcome.set(null); this.pick.set(''); this.message.set(''); this.error.set(msg); this.load(); }
+  protected finished(msg: string): void { this.session.refreshQueues(); this.outcome.set(null); this.pick.set(''); this.message.set(msg); this.error.set(''); this.load(true); }
+  protected partial(msg: string): void { this.session.refreshQueues(); this.outcome.set(null); this.pick.set(''); this.message.set(''); this.error.set(msg); this.load(true); }
 
   protected choose(): void {
     if (this.pick() === '@NOTICE' || this.pick() === '@INTERVIEW') { this.outcome.set(this.pick() === '@NOTICE' ? 'NOTICE' : 'INTERVIEW'); this.open.set(false); return; }
@@ -153,7 +164,7 @@ export class CaseDetailPage {
 
   protected run(version: number, a: Availability, s: ActionSubmit): void {
     this.api.act(this.appId(), { action: a.code, expectedVersion: version, comment: s.comment, data: s.data, documentIds: s.documentIds }).subscribe({
-      next: () => { this.session.refreshQueues(); this.selected.set(null); this.pick.set(''); this.message.set(`${a.label}: done.`); this.load(); },
+      next: () => { this.session.refreshQueues(); this.selected.set(null); this.pick.set(''); this.message.set(`${a.label}: done.`); this.load(true); },
       error: (e) => { this.selected.set(null); this.error.set(problemText(e)); if (e?.error?.code === 'STALE_VERSION') this.load(); },
     });
   }

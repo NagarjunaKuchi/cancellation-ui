@@ -11,6 +11,8 @@ export class SessionService {
   private readonly auth = inject(AuthService);
   readonly me = signal<Me | null>(null);
   readonly queues = signal<QueueSummary[] | null>(null);
+  /** A one-off confirmation carried to the next list page (an action that moved the case out of the user's reach). */
+  readonly flash = signal('');
   readonly profile = computed(() => { this.me(); return this.auth.profile(); });
 
   /** Queues shown in the left navigation: only the ones with a menu entry, in the portal's order. */
