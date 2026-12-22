@@ -8,6 +8,8 @@ export interface CaseListItem {
 export interface Field {
   name: string; label: string; type: 'text' | 'longtext' | 'date' | 'boolean' | 'ref' | 'number';
   required: boolean; refType?: string; maxLength?: number; requiredWhen?: { field: string; equals: unknown };
+  /** For a date: NOT_FUTURE (today or earlier) or NOT_PAST (today or later). */
+  dateLimit?: 'NOT_FUTURE' | 'NOT_PAST' | null;
 }
 export interface Availability {
   code: string; label: string; enabled: boolean; reason: string | null; fields: Field[]; commentRequired: boolean;

@@ -37,7 +37,7 @@ const FINALS: Record<OutcomeKind, Choice[]> = {
           <h3>Substituted Service Details</h3>
           <div class="row3">
             <div class="field"><label for="o-pub">Newspaper Publication <span class="req">*</span></label><input id="o-pub" formControlName="publicationName" maxlength="200" /></div>
-            <div class="field"><label for="o-pd">Date of Publication <span class="req">*</span></label><input id="o-pd" type="date" formControlName="publicationDate" /></div>
+            <div class="field"><label for="o-pd">Date of Publication <span class="req">*</span></label><input id="o-pd" type="date" formControlName="publicationDate" [max]="today" /></div>
             <div class="field"><label for="o-pg">Page Number <span class="req">*</span></label><input id="o-pg" formControlName="pageNumber" maxlength="20" /></div>
           </div>
         }
@@ -85,6 +85,8 @@ export class OutcomeDialog {
   protected readonly finals = computed(() => FINALS[this.kind()].filter((c) => this.offered().some((a) => a.code === c.code)));
   protected readonly uploaded = signal<Record<string, string>>({});
   private readonly ids = signal<Record<string, string>>({});
+  /** Today as yyyy-MM-dd in local time: the latest allowed publication date. */
+  protected readonly today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   /** Documents the first call needs: the interview's, or (notice) those its documentWhen rule asks for the current answer. */
   protected required(): string[] {
     if (this.kind() === 'INTERVIEW') return this.offered().find((a) => a.code === 'RECORD_INTERVIEW')?.requiredDocuments ?? [];
@@ -117,6 +119,7 @@ export class OutcomeDialog {
     if (!notice && (!v.interviewDate || !v.notes.trim())) missing.push('the interview date and notes');
     const docs = this.required();
     if (docs.some((d) => !this.ids()[d])) missing.push('the supporting document');
+    if (notice && v.flag === 'false' && v.publicationDate > this.today) { this.error.set('The date of publication cannot be in the future.'); return; }
     if (!v.final) missing.push('a final action');
     if (!v.comment.trim()) missing.push('comments');
     if (missing.length) { this.error.set('Please provide ' + missing.join(', ') + '.'); return; }
