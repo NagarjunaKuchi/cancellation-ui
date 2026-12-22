@@ -12,6 +12,8 @@ export interface Field {
 export interface Availability {
   code: string; label: string; enabled: boolean; reason: string | null; fields: Field[]; commentRequired: boolean;
   requiredDocuments: string[];
+  /** Documents required only when a field has a given answer (e.g. the newspaper publication when a notice was not served). */
+  documentWhen?: { field: string; equals: unknown; stage: string; categories: string[] } | null;
 }
 export interface CaseHeader {
   applicationId: string; idType: string; idValue: string; dateOfBirth: string | null; status: string; reasonCode: string;
