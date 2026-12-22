@@ -4,6 +4,8 @@ export interface Page<T> { items: T[]; total: number; page: number; size: number
 export interface CaseListItem {
   applicationId: string; idType: string; idValueMasked: string; status: string; reasonCode: string;
   assignedToName: string | null; createdAt: string; stageDueAt: string | null;
+  /** The reason given when a reversal was requested (a REVERSAL_REASON code); null before that. */
+  reversalReasonCode?: string | null;
 }
 export interface Field {
   name: string; label: string; type: 'text' | 'longtext' | 'date' | 'boolean' | 'ref' | 'number';

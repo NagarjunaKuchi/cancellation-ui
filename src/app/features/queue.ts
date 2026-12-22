@@ -35,7 +35,7 @@ import { Icon } from '../layout/icon';
           @for (c of d.items; track c.applicationId) {
             <tr tabindex="0" (click)="open(c)" (keydown.enter)="open(c)">
               <td class="nw"><a [href]="'/cases/' + c.applicationId" (click)="$event.preventDefault()">{{ c.applicationId }}</a></td>
-              <td>{{ reasonLabel(c.reasonCode) }}</td><td class="nw">{{ c.idValueMasked }}</td>
+              <td>{{ ui().reasonHeading ? reversalLabel(c.reversalReasonCode) : reasonLabel(c.reasonCode) }}</td><td class="nw">{{ c.idValueMasked }}</td>
               <td class="nw">{{ c.createdAt | date: 'dd-MMM-yyyy' }}</td><td>{{ statusLabel(c.status) }}</td>
             </tr>
           } @empty { <tr><td colspan="5" class="empty">{{ filtered() ? 'No applications match your search.' : 'No applications in this list.' }}</td></tr> }
@@ -65,6 +65,7 @@ export class QueuePage {
   protected readonly reasonF = new FormControl('', { nonNullable: true });
   protected readonly statusF = new FormControl('', { nonNullable: true });
   private readonly reasons = signal<Record<string, string>>({});
+  private readonly reversalReasons = signal<Record<string, string>>({});
   private readonly statuses = signal<Record<string, string>>({});
   protected readonly statusOptions = signal<string[]>([]);
   protected readonly reasonOptions = computed(() => Object.entries(this.reasons()).map(([code, label]) => ({ code, label })));
@@ -78,6 +79,7 @@ export class QueuePage {
     this.reasonF.valueChanges.subscribe(() => this.go(0));
     this.statusF.valueChanges.subscribe(() => this.go(0));
     this.api.refData('STOPLIST_REASON').subscribe((r) => this.reasons.set(Object.fromEntries(r.map((x) => [x.code, String(x.meta['shortLabel'] ?? x.label)]))));
+    this.api.refData('REVERSAL_REASON').subscribe((r) => this.reversalReasons.set(Object.fromEntries(r.map((x) => [x.code, x.label]))));
     this.api.workflow().subscribe((w) => this.statuses.set(Object.fromEntries(w.statuses.map((x) => [x.code, x.label]))));
     effect(() => {
       const c = this.code();
@@ -88,6 +90,7 @@ export class QueuePage {
     });
   }
   protected reasonLabel(c: string): string { return this.reasons()[c] ?? c; }
+  protected reversalLabel(c: string | null | undefined): string { return c ? (this.reversalReasons()[c] ?? c) : ''; }
   protected statusLabel(c: string): string { return this.statuses()[c] ?? c; }
   protected clearFilters(): void { this.reasonF.setValue('', { emitEvent: false }); this.statusF.setValue('', { emitEvent: false }); this.go(0); }
   protected pages(d: Page<CaseListItem>): number { return Math.max(1, Math.ceil(d.total / d.size)); }
