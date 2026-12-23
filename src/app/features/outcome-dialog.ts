@@ -37,7 +37,7 @@ const FINALS: Record<OutcomeKind, Choice[]> = {
           <h3>Substituted Service Details</h3>
           <div class="row3">
             <div class="field"><label for="o-pub">Newspaper Publication <span class="req">*</span></label><input id="o-pub" formControlName="publicationName" maxlength="200" /></div>
-            <div class="field"><label for="o-pd">Date of Publication <span class="req">*</span></label><input id="o-pd" type="date" formControlName="publicationDate" /></div>
+            <div class="field"><label for="o-pd">Date of Publication <span class="req">*</span></label><input id="o-pd" type="date" formControlName="publicationDate" [max]="today" /></div>
             <div class="field"><label for="o-pg">Page Number <span class="req">*</span></label><input id="o-pg" formControlName="pageNumber" maxlength="20" /></div>
           </div>
         }
@@ -49,11 +49,11 @@ const FINALS: Record<OutcomeKind, Choice[]> = {
         <h3>Interview Details</h3>
         <div class="field"><label for="o-id">Date of Interview <span class="req">*</span></label><input id="o-id" type="date" formControlName="interviewDate" /></div>
         <div class="field"><label for="o-in">Interview Notes <span class="req">*</span></label><textarea id="o-in" rows="3" formControlName="notes" maxlength="4000"></textarea></div>
-        @for (d of required(); track d) {
-          <div class="field"><label [for]="'o-d-' + d">Supporting Document: {{ docName(d) }} <span class="req">*</span></label>
-            <input [id]="'o-d-' + d" type="file" accept=".pdf,.jpg,.jpeg,.png" (change)="upload($event, d)" />
-            @if (uploaded()[d]) { <span class="ok">Uploaded: {{ uploaded()[d] }}</span> }</div>
-        }
+      }
+      @for (d of required(); track d) {
+        <div class="field"><label [for]="'o-d-' + d">Supporting Document: {{ docName(d) }} <span class="req">*</span></label>
+          <input [id]="'o-d-' + d" type="file" accept=".pdf,.jpg,.jpeg,.png" (change)="upload($event, d)" />
+          @if (uploaded()[d]) { <span class="ok">Uploaded: {{ uploaded()[d] }}</span> }</div>
       }
       <h3>Final Action <span class="req">*</span></h3>
       <div class="cards" role="radiogroup" aria-label="Final action">
@@ -85,7 +85,15 @@ export class OutcomeDialog {
   protected readonly finals = computed(() => FINALS[this.kind()].filter((c) => this.offered().some((a) => a.code === c.code)));
   protected readonly uploaded = signal<Record<string, string>>({});
   private readonly ids = signal<Record<string, string>>({});
-  protected readonly required = computed(() => this.kind() === 'INTERVIEW' ? (this.offered().find((a) => a.code === 'RECORD_INTERVIEW')?.requiredDocuments ?? []) : []);
+  /** Today as yyyy-MM-dd in local time: the latest allowed publication date. */
+  protected readonly today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  /** Documents the first call needs: the interview's, or (notice) those its documentWhen rule asks for the current answer. */
+  protected required(): string[] {
+    if (this.kind() === 'INTERVIEW') return this.offered().find((a) => a.code === 'RECORD_INTERVIEW')?.requiredDocuments ?? [];
+    const rule = this.offered().find((a) => a.code === 'RECORD_NOTICE_SERVICE')?.documentWhen;
+    const served = this.f.controls.flag.value === '' ? null : this.f.controls.flag.value === 'true';
+    return rule && rule.field === 'served' && served === rule.equals ? rule.categories.map((c) => `${rule.stage}|${c}`) : [];
+  }
   protected docName(code: string): string { return (code.split('|')[1] ?? code).replaceAll('_', ' ').toLowerCase(); }
   protected upload(ev: Event, code: string): void {
     const file = (ev.target as HTMLInputElement).files?.[0];
@@ -109,7 +117,9 @@ export class OutcomeDialog {
     if (!v.flag) missing.push(notice ? 'whether the notice was served' : 'whether the individual appeared');
     if (notice && v.flag === 'false' && (!v.publicationName.trim() || !v.publicationDate || !v.pageNumber.trim())) missing.push('the substituted service details');
     if (!notice && (!v.interviewDate || !v.notes.trim())) missing.push('the interview date and notes');
-    if (!notice && this.required().some((d) => !this.ids()[d])) missing.push('the supporting document');
+    const docs = this.required();
+    if (docs.some((d) => !this.ids()[d])) missing.push('the supporting document');
+    if (notice && v.flag === 'false' && v.publicationDate > this.today) { this.error.set('The date of publication cannot be in the future.'); return; }
     if (!v.final) missing.push('a final action');
     if (!v.comment.trim()) missing.push('comments');
     if (missing.length) { this.error.set('Please provide ' + missing.join(', ') + '.'); return; }
@@ -118,7 +128,8 @@ export class OutcomeDialog {
       ? { action: 'RECORD_NOTICE_SERVICE', data: { served: v.flag === 'true', ...(v.flag === 'false' ? { publicationName: v.publicationName.trim(), publicationDate: v.publicationDate, pageNumber: v.pageNumber.trim() } : {}) } }
       : { action: 'RECORD_INTERVIEW', data: { appeared: v.flag === 'true', interviewDate: v.interviewDate, notes: v.notes.trim() } };
     this.busy.set(true); this.error.set('');
-    this.api.act(this.caseId(), { ...first, expectedVersion: this.version(), documentIds: Object.values(this.ids()) }).subscribe({
+    // send only the documents the current answer needs (one uploaded before switching to "Served" is left out)
+    this.api.act(this.caseId(), { ...first, expectedVersion: this.version(), documentIds: docs.map((d) => this.ids()[d]) }).subscribe({
       next: (r) => this.api.act(this.caseId(), { action: v.final, expectedVersion: r.version, comment: v.comment.trim(), data: {}, documentIds: [] }).subscribe({
         next: () => this.done.emit('Outcome recorded and action completed.'),
         // the outcome is already saved; say so rather than let the person submit it twice

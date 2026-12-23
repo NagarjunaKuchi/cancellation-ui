@@ -17,7 +17,7 @@ export interface ActionSubmit { comment?: string; data: Record<string, unknown>;
           <label [for]="'f-' + f.name">{{ f.label }}@if (f.required || f.name === 'comment') { <span aria-hidden="true"> *</span> }</label>
           @switch (f.type) {
             @case ('longtext') { <textarea [id]="'f-' + f.name" [formControlName]="f.name" rows="4" maxlength="4000"></textarea> }
-            @case ('date') { <input [id]="'f-' + f.name" type="date" [formControlName]="f.name" /> }
+            @case ('date') { <input [id]="'f-' + f.name" type="date" [formControlName]="f.name" [attr.max]="f.dateLimit === 'NOT_FUTURE' ? today : null" [attr.min]="f.dateLimit === 'NOT_PAST' ? today : null" /> }
             @case ('number') { <input [id]="'f-' + f.name" type="number" [formControlName]="f.name" /> }
             @case ('boolean') {
               <select [id]="'f-' + f.name" [formControlName]="f.name">
@@ -65,6 +65,8 @@ export class ActionForm {
   protected readonly uploaded = signal<Record<string, { id: string; name: string }>>({});
   protected readonly error = signal('');
   protected readonly busy = signal(false);
+  /** Today as yyyy-MM-dd in local time, for dateLimit. */
+  protected readonly today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   private labels: Record<string, string> = {};
   protected form = new FormGroup<Record<string, FormControl<string>>>({});
   protected readonly inputs = computed(() => this.action().fields);
